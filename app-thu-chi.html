@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Sổ Thu Chi & Vay Mượn (Mobile App)</title>
+<style>
+  :root {
+    --blue: #0055b8;
+    --blue-dark: #003b82;
+    --blue-soft: #e8f1fc;
+    --bg: #f2f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --inc: #15803d;
+    --inc-bg: #dcfce7;
+    --exp: #dc2626;
+    --exp-bg: #fee2e2;
+    --lend: #0369a1;
+    --lend-bg: #e0f2fe;
+    --borrow: #b45309;
+    --borrow-bg: #fef3c7;
+    --radius: 16px;
+    --nav-h: 64px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: calc(var(--nav-h) + 28px);
+    line-height: 1.4;
+  }
+
+  .app-header {
+    background: linear-gradient(135deg, var(--blue-dark), var(--blue));
+    color: #fff;
+    padding: 14px 16px 18px;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+    box-shadow: 0 4px 16px rgba(0, 85, 184, 0.2);
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .app-title {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+  }
+
+  .app-sub {
+    font-size: 12px;
+    opacity: 0.88;
+    margin-top: 2px;
+  }
+
+  .header-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 12px 14px 0;
+  }
+
+  .summary-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .sum-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+
+  .sum-card.full {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .sum-lbl {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .sum-val {
+    font-size: 18px;
+    font-weight: 800;
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .c-inc { color: var(--inc); }
+  .c-exp { color: var(--exp); }
+  .c-lend { color: var(--lend); }
+  .c-borrow { color: var(--borrow); }
+
+  .page {
+    display: none;
+  }
+
+  .page.active {
+    display: block;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+
+  .card-hd {
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    padding: 9px 8px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .seg-btn.active-exp {
+    background: #fff;
+    color: var(--exp);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  .seg-btn.active-inc {
+    background: #fff;
+    color: var(--inc);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  .seg-btn.active-lend {
+    background: #fff;
+    color: var(--lend);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  .seg-btn.active-borrow {
+    background: #fff;
+    color: var(--borrow);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  .field {
+    margin-bottom: 10px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 4px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .input-inline {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .input, .select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 11px;
+    font-size: 15px;
+    background: #fff;
+    color: var(--text);
+  }
+
+  .input:focus, .select:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(0, 85, 184, 0.12);
+  }
+
+  .chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .chip {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    cursor: pointer;
+  }
+
+  .chip.selected {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+
+  .cat-manager {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .cat-manage-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .cat-pill-del {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+  }
+
+  .cat-pill-del button {
+    border: none;
+    background: #fee2e2;
+    color: var(--exp);
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .btn-exp { background: var(--exp); color: #fff; }
+  .btn-inc { background: var(--inc); color: #fff; }
+  .btn-lend { background: var(--lend); color: #fff; }
+  .btn-borrow { background: var(--borrow); color: #fff; }
+
+  .btn-mini {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-mini.active-mode {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+
+  .btn-del-bulk {
+    border: none;
+    background: var(--exp);
+    color: #fff;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .filter-bar {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .filter-bar .full-col {
+    grid-column: 1 / -1;
+  }
+
+  .bulk-bar {
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 11px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .bulk-bar.show {
+    display: flex;
+  }
+
+  .item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tx-item {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 11px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .tx-item.checked-row {
+    background: #fef2f2;
+    border-color: #fca5a5;
+  }
+
+  .row-check {
+    width: 19px;
+    height: 19px;
+    margin-top: 2px;
+    accent-color: var(--exp);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .tx-main {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .tx-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .b-inc { background: var(--inc-bg); color: var(--inc); }
+  .b-exp { background: var(--exp-bg); color: var(--exp); }
+  .b-lend { background: var(--lend-bg); color: var(--lend); }
+  .b-borrow { background: var(--borrow-bg); color: var(--borrow); }
+  .b-done { background: #e2e8f0; color: #334155; }
+
+  .tx-title {
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .tx-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+    word-break: break-word;
+  }
+
+  .tx-right {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .tx-amt {
+    font-size: 15px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tx-actions {
+    display: flex;
+    gap: 5px;
+    margin-top: 6px;
+    justify-content: flex-end;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 28px 12px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--nav-h);
+    background: #ffffff;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    z-index: 30;
+  }
+
+  .nav-item {
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .nav-item span.ico {
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .nav-item.active {
+    color: var(--blue);
+    background: var(--blue-soft);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: calc(var(--nav-h) + 14px);
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0;
+    transition: all 0.2s;
+    pointer-events: none;
+    z-index: 60;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-top">
+    <div>
+      <div class="app-title" id="headerTitle">📒 Sổ Thu Chi</div>
+      <div class="app-sub" id="headerSub">Ghi nhanh thu chi cá nhân • Lưu trình duyệt</div>
+    </div>
+    <div class="header-btns">
+      <button type="button" class="icon-btn" id="exportBtn">💾 Xuất</button>
+      <label class="icon-btn" style="cursor:pointer;">
+        📂 Nhập
+        <input type="file" id="importInput" accept=".json" style="display:none;">
+      </label>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- TAB 1: THU CHI -->
+  <section id="page-ledger" class="page active">
+    <div class="summary-2">
+      <div class="sum-card">
+        <div class="sum-lbl">Tổng Thu</div>
+        <div class="sum-val c-inc" id="tcIncome">0 ₫</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-lbl">Tổng Chi</div>
+        <div class="sum-val c-exp" id="tcExpense">0 ₫</div>
+      </div>
+      <div class="sum-card full">
+        <div>
+          <div class="sum-lbl">Chênh lệch kỳ đang xem</div>
+          <div class="sum-val" id="tcBalance">0 ₫</div>
+        </div>
+        <div style="font-size:12px; color:var(--muted);" id="tcCount">0 giao dịch</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <span id="tcFormTitle">➕ Ghi phiếu mới</span>
+        <button type="button" class="btn-mini" id="tcCancelEdit" style="display:none;">Hủy sửa</button>
+      </div>
+
+      <form id="tcForm">
+        <div class="seg">
+          <button type="button" class="seg-btn active-exp" id="segExp">💸 Khoản Chi</button>
+          <button type="button" class="seg-btn" id="segInc">💰 Khoản Thu</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="tcDate">Ngày</label>
+            <input type="date" id="tcDate" class="input" required>
+          </div>
+          <div class="field">
+            <label for="tcAmount">Số tiền (VNĐ)</label>
+            <input type="number" id="tcAmount" class="input" min="1" step="any" placeholder="0" required>
+          </div>
+        </div>
+        <div class="chips" style="margin-top:-4px; margin-bottom:10px;">
+          <button type="button" class="chip" data-add="20000">+20k</button>
+          <button type="button" class="chip" data-add="50000">+50k</button>
+          <button type="button" class="chip" data-add="100000">+100k</button>
+          <button type="button" class="chip" data-add="500000">+500k</button>
+        </div>
+
+        <div class="field">
+          <label for="tcCat">Hạng mục (chọn hoặc tự thêm mới)</label>
+          <div class="input-inline">
+            <input type="text" id="tcCat" list="tcCatDatalist" class="input" placeholder="VD: Ăn trưa, Cafe, Lương..." required>
+            <button type="button" class="btn-mini" id="btnAddNewCat" style="padding:10px 12px; white-space:nowrap;">+ Thêm</button>
+          </div>
+          <datalist id="tcCatDatalist"></datalist>
+          <div class="chips" id="tcCatChips"></div>
+
+          <div class="cat-manager">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:11px; font-weight:800; color:var(--muted);">TÙY CHỈNH DANH SÁCH HẠNG MỤC</span>
+              <button type="button" class="btn-mini" id="btnToggleCatManage" style="padding:3px 8px; font-size:11px;">Quản lý / Xóa mục</button>
+            </div>
+            <div id="catManagePanel" style="display:none; margin-top:6px;">
+              <div class="input-inline" style="margin-bottom:6px;">
+                <input type="text" id="customCatInput" class="input" style="font-size:13px; padding:7px 10px;" placeholder="Nhập tên hạng mục muốn thêm...">
+                <button type="button" class="btn-mini" id="btnSaveCustomCat" style="padding:7px 11px; background:var(--blue); color:#fff; border-color:var(--blue);">Lưu mục</button>
+              </div>
+              <div class="cat-manage-row" id="catManageList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="tcNote">Ghi chú</label>
+          <input type="text" id="tcNote" class="input" placeholder="Ghi chú thêm nếu cần...">
+        </div>
+
+        <button type="submit" id="tcSubmitBtn" class="btn btn-exp">💾 Lưu khoản chi</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <span>🕒 Lịch sử thu chi</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-mini" id="tcSelectModeBtn">☑ Chọn xóa</button>
+          <button type="button" class="btn-mini" id="tcResetFilter">Tháng này</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <select id="tcFilterMonth" class="select" style="font-size:13px; padding:8px;">
+          <option value="all">Mọi tháng</option>
+          <option value="1">Tháng 1</option>
+          <option value="2">Tháng 2</option>
+          <option value="3">Tháng 3</option>
+          <option value="4">Tháng 4</option>
+          <option value="5">Tháng 5</option>
+          <option value="6">Tháng 6</option>
+          <option value="7">Tháng 7</option>
+          <option value="8">Tháng 8</option>
+          <option value="9">Tháng 9</option>
+          <option value="10">Tháng 10</option>
+          <option value="11">Tháng 11</option>
+          <option value="12">Tháng 12</option>
+        </select>
+        <select id="tcFilterYear" class="select" style="font-size:13px; padding:8px;"></select>
+        <select id="tcFilterType" class="select" style="font-size:13px; padding:8px;">
+          <option value="all">Thu &amp; Chi</option>
+          <option value="expense">Chỉ Chi</option>
+          <option value="income">Chỉ Thu</option>
+        </select>
+        <select id="tcFilterCat" class="select" style="font-size:13px; padding:8px;"></select>
+        <input type="text" id="tcSearch" class="input full-col" style="font-size:13px; padding:8px 10px;" placeholder="🔍 Tìm hạng mục hoặc ghi chú...">
+      </div>
+
+      <div class="bulk-bar" id="tcBulkBar">
+        <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+          <input type="checkbox" id="tcSelectAll" style="width:17px; height:17px; accent-color:var(--blue);">
+          <span>Chọn tất cả (<span id="tcSelectedCount">0</span>)</span>
+        </label>
+        <button type="button" class="btn-del-bulk" id="tcDeleteSelectedBtn">🗑 Xóa mục đã chọn</button>
+      </div>
+
+      <div class="item-list" id="tcList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: VAY MƯỢN -->
+  <section id="page-debt" class="page">
+    <div class="summary-2">
+      <div class="sum-card">
+        <div class="sum-lbl">Họ đang vay mình</div>
+        <div class="sum-val c-lend" id="debtLendTotal">0 ₫</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-lbl">Mình đang vay họ</div>
+        <div class="sum-val c-borrow" id="debtBorrowTotal">0 ₫</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <span id="debtFormTitle">🤝 Ghi khoản vay / mượn</span>
+        <button type="button" class="btn-mini" id="debtCancelEdit" style="display:none;">Hủy sửa</button>
+      </div>
+
+      <form id="debtForm">
+        <div class="seg">
+          <button type="button" class="seg-btn active-lend" id="segLend">📤 Cho người ta vay</button>
+          <button type="button" class="seg-btn" id="segBorrow">📥 Mình vay người ta</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="debtPerson">Tên người vay / cho vay</label>
+            <input type="text" id="debtPerson" list="debtPersonList" class="input" placeholder="VD: Anh Minh, Lan..." required>
+            <datalist id="debtPersonList"></datalist>
+          </div>
+          <div class="field">
+            <label for="debtAmount">Số tiền (VNĐ)</label>
+            <input type="number" id="debtAmount" class="input" min="1" step="any" placeholder="0" required>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="debtDate">Ngày ghi</label>
+            <input type="date" id="debtDate" class="input" required>
+          </div>
+          <div class="field">
+            <label for="debtStatus">Trạng thái</label>
+            <select id="debtStatus" class="select">
+              <option value="open">⏳ Chưa trả xong</option>
+              <option value="settled">✅ Đã trả xong</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="debtNote">Ghi chú (hẹn ngày trả, nội dung...)</label>
+          <input type="text" id="debtNote" class="input" placeholder="VD: Vay ứng tiền ăn trưa, cuối tuần trả...">
+        </div>
+
+        <button type="submit" id="debtSubmitBtn" class="btn btn-lend">💾 Lưu khoản cho vay</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <span>📌 Danh sách vay &amp; nợ</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn-mini" id="debtSelectModeBtn">☑ Chọn xóa</button>
+          <select id="debtFilterStatus" class="select" style="width:auto; font-size:12px; padding:5px 8px;">
+            <option value="open">Chưa trả xong</option>
+            <option value="all">Tất cả</option>
+            <option value="settled">Đã trả xong</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:10px;">
+        <select id="debtFilterDir" class="select" style="font-size:13px; padding:7px 8px;">
+          <option value="all">Họ vay mình &amp; Mình vay họ</option>
+          <option value="lend">Chỉ: Họ vay mình</option>
+          <option value="borrow">Chỉ: Mình vay họ</option>
+        </select>
+        <input type="text" id="debtSearch" class="input" style="font-size:13px; padding:7px 10px;" placeholder="🔍 Tìm tên hoặc ghi chú...">
+      </div>
+
+      <div class="bulk-bar" id="debtBulkBar">
+        <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+          <input type="checkbox" id="debtSelectAll" style="width:17px; height:17px; accent-color:var(--blue);">
+          <span>Chọn tất cả (<span id="debtSelectedCount">0</span>)</span>
+        </label>
+        <button type="button" class="btn-del-bulk" id="debtDeleteSelectedBtn">🗑 Xóa mục đã chọn</button>
+      </div>
+
+      <div class="item-list" id="debtList"></div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-nav">
+  <button type="button" class="nav-item active" data-page="ledger">
+    <span class="ico">📒</span>
+    <span>Thu Chi</span>
+  </button>
+  <button type="button" class="nav-item" data-page="debt">
+    <span class="ico">🤝</span>
+    <span>Vay Mượn</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast">Đã lưu</div>
+
+<script>
+const KEYS = {
+  TX: "mobile_app_tx_v2",
+  CATS: "mobile_app_cats_v2",
+  DEBTS: "mobile_app_debts_v2"
+};
+
+const DEFAULT_CATS = ["Ăn uống", "Di chuyển", "Sinh hoạt", "Mua sắm", "Lương", "Kinh doanh", "Thu khác"];
+
+let txList = [];
+let cats = [];
+let debts = [];
+
+let tcType = "expense";
+let tcEditId = null;
+let tcSelectMode = false;
+let tcSelectedIds = new Set();
+
+let debtDir = "lend";
+let debtEditId = null;
+let debtSelectMode = false;
+let debtSelectedIds = new Set();
+
+function vnd(n) {
+  return new Intl.NumberFormat("vi-VN").format(Math.round(Number(n) || 0)) + " ₫";
+}
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
+}
+
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function fmtDate(iso) {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => el.classList.remove("show"), 1900);
+}
+
+function loadAll() {
+  try { txList = JSON.parse(localStorage.getItem(KEYS.TX) || "[]"); } catch { txList = []; }
+  try {
+    const c = JSON.parse(localStorage.getItem(KEYS.CATS) || "null");
+    cats = Array.isArray(c) && c.length ? c : [...DEFAULT_CATS];
+  } catch { cats = [...DEFAULT_CATS]; }
+  try { debts = JSON.parse(localStorage.getItem(KEYS.DEBTS) || "[]"); } catch { debts = []; }
+}
+
+function saveAll() {
+  localStorage.setItem(KEYS.TX, JSON.stringify(txList));
+  localStorage.setItem(KEYS.CATS, JSON.stringify(cats));
+  localStorage.setItem(KEYS.DEBTS, JSON.stringify(debts));
+}
+
+function addCatIfNew(name) {
+  const clean = String(name || "").trim();
+  if (!clean) return false;
+  const existed = cats.some(c => c.toLowerCase() === clean.toLowerCase());
+  if (!existed) {
+    cats.unshift(clean);
+    saveAll();
+    return true;
+  }
+  return false;
+}
+
+/* Switch bottom tabs */
+document.querySelectorAll(".nav-item").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const p = btn.dataset.page;
+    document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.page === p));
+    document.querySelectorAll(".page").forEach(sec => sec.classList.toggle("active", sec.id === `page-${p}`));
+    if (p === "ledger") {
+      document.getElementById("headerTitle").textContent = "📒 Sổ Thu Chi";
+      document.getElementById("headerSub").textContent = "Ghi nhanh thu chi cá nhân • Lưu trình duyệt";
+    } else {
+      document.getElementById("headerTitle").textContent = "🤝 Sổ Vay Mượn";
+      document.getElementById("headerSub").textContent = "Theo dõi ai vay mình & mình vay ai";
+    }
+  });
+});
+
+/* THU CHI */
+function setTcType(t) {
+  tcType = t;
+  document.getElementById("segExp").className = "seg-btn" + (t === "expense" ? " active-exp" : "");
+  document.getElementById("segInc").className = "seg-btn" + (t === "income" ? " active-inc" : "");
+  const btn = document.getElementById("tcSubmitBtn");
+  btn.className = "btn " + (t === "expense" ? "btn-exp" : "btn-inc");
+  btn.textContent = tcEditId
+    ? (t === "expense" ? "💾 Cập nhật khoản chi" : "💾 Cập nhật khoản thu")
+    : (t === "expense" ? "💾 Lưu khoản chi" : "💾 Lưu khoản thu");
+}
+
+function renderCatHelpers() {
+  const currentCatVal = document.getElementById("tcCat").value.trim().toLowerCase();
+
+  document.getElementById("tcCatDatalist").innerHTML = cats.map(c => `<option value="${esc(c)}"></option>`).join("");
+
+  document.getElementById("tcCatChips").innerHTML = cats.map(c => {
+    const isSel = currentCatVal && c.toLowerCase() === currentCatVal;
+    return `<button type="button" class="chip ${isSel ? "selected" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`;
+  }).join("");
+
+  document.querySelectorAll("#tcCatChips .chip").forEach(ch => {
+    ch.addEventListener("click", () => {
+      document.getElementById("tcCat").value = ch.dataset.cat;
+      renderCatHelpers();
+    });
+  });
+
+  // Danh sách quản lý / xóa hạng mục
+  document.getElementById("catManageList").innerHTML = cats.map(c => `
+    <span class="cat-pill-del">
+      <span>${esc(c)}</span>
+      <button type="button" title="Xóa hạng mục" onclick="removeCategory('${esc(c).replace(/'/g, "\\'")}')">×</button>
+    </span>
+  `).join("");
+
+  // Ô lọc theo hạng mục tiêu dùng
+  const filterCatSel = document.getElementById("tcFilterCat");
+  const prevFilterCat = filterCatSel.value || "all";
+  const allFilterCats = [...new Set([...cats, ...txList.map(t => t.category).filter(Boolean)])];
+  filterCatSel.innerHTML =
+    `<option value="all">Mọi hạng mục</option>` +
+    allFilterCats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  if ([...filterCatSel.options].some(o => o.value === prevFilterCat)) {
+    filterCatSel.value = prevFilterCat;
+  } else {
+    filterCatSel.value = "all";
+  }
+}
+
+function removeCategory(catName) {
+  if (!confirm(`Xóa hạng mục "${catName}" khỏi danh sách?`)) return;
+  cats = cats.filter(c => c !== catName);
+  saveAll();
+  renderCatHelpers();
+  toast(`Đã xóa hạng mục "${catName}"`);
+}
+
+function populateTcYears() {
+  const sel = document.getElementById("tcFilterYear");
+  const curY = new Date().getFullYear();
+  const set = new Set([curY + 1, curY, curY - 1]);
+  txList.forEach(t => { if (t.date) set.add(Number(t.date.split("-")[0])); });
+  const years = [...set].filter(Boolean).sort((a, b) => b - a);
+  const prev = sel.value || String(curY);
+  sel.innerHTML = `<option value="all">Mọi năm</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("");
+  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+
+function resetTcForm() {
+  tcEditId = null;
+  document.getElementById("tcFormTitle").textContent = "➕ Ghi phiếu mới";
+  document.getElementById("tcCancelEdit").style.display = "none";
+  document.getElementById("tcDate").value = todayISO();
+  document.getElementById("tcAmount").value = "";
+  document.getElementById("tcCat").value = "";
+  document.getElementById("tcNote").value = "";
+  setTcType(tcType);
+  renderCatHelpers();
+}
+
+function getFilteredTx() {
+  const mVal = document.getElementById("tcFilterMonth").value;
+  const yVal = document.getElementById("tcFilterYear").value;
+  const tVal = document.getElementById("tcFilterType").value;
+  const cVal = document.getElementById("tcFilterCat").value;
+  const kw = document.getElementById("tcSearch").value.trim().toLowerCase();
+
+  return txList.filter(t => {
+    const [y, m] = (t.date || "").split("-").map(Number);
+    if (yVal !== "all" && String(y) !== yVal) return false;
+    if (mVal !== "all" && String(m) !== mVal) return false;
+    if (tVal !== "all" && t.type !== tVal) return false;
+    if (cVal !== "all" && t.category !== cVal) return false;
+    if (kw) {
+      const hay = `${t.category || ""} ${t.note || ""}`.toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  }).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+}
+
+function updateTcBulkUI(filtered) {
+  const bar = document.getElementById("tcBulkBar");
+  const btn = document.getElementById("tcSelectModeBtn");
+  btn.classList.toggle("active-mode", tcSelectMode);
+  bar.classList.toggle("show", tcSelectMode);
+
+  const visibleIds = filtered.map(t => t.id);
+  const checkedVisibleCount = visibleIds.filter(id => tcSelectedIds.has(id)).length;
+  document.getElementById("tcSelectedCount").textContent = String(tcSelectedIds.size);
+  const selectAllEl = document.getElementById("tcSelectAll");
+  selectAllEl.checked = visibleIds.length > 0 && checkedVisibleCount === visibleIds.length;
+  selectAllEl.indeterminate = checkedVisibleCount > 0 && checkedVisibleCount < visibleIds.length;
+}
+
+function renderTc() {
+  populateTcYears();
+  renderCatHelpers();
+
+  const filtered = getFilteredTx();
+
+  let inc = 0, exp = 0;
+  filtered.forEach(t => {
+    if (t.type === "income") inc += Number(t.amount) || 0;
+    else exp += Number(t.amount) || 0;
+  });
+
+  const bal = inc - exp;
+  document.getElementById("tcIncome").textContent = vnd(inc);
+  document.getElementById("tcExpense").textContent = vnd(exp);
+  const balEl = document.getElementById("tcBalance");
+  balEl.textContent = (bal >= 0 ? "+" : "") + vnd(bal);
+  balEl.className = "sum-val " + (bal >= 0 ? "c-inc" : "c-exp");
+  document.getElementById("tcCount").textContent = `${filtered.length} giao dịch`;
+
+  updateTcBulkUI(filtered);
+
+  const listEl = document.getElementById("tcList");
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="empty">Chưa có giao dịch thu chi nào khớp bộ lọc.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(t => {
+    const isInc = t.type === "income";
+    const checked = tcSelectedIds.has(t.id);
+    return `
+      <div class="tx-item ${tcSelectMode && checked ? "checked-row" : ""}">
+        ${tcSelectMode ? `<input type="checkbox" class="row-check" ${checked ? "checked" : ""} onchange="toggleTcSelect('${t.id}', this.checked)">` : ""}
+        <div class="tx-main">
+          <div class="tx-top">
+            <span class="badge ${isInc ? "b-inc" : "b-exp"}">${isInc ? "Thu" : "Chi"}</span>
+            <span class="tx-title">${esc(t.category || "Khác")}</span>
+          </div>
+          <div class="tx-meta">${fmtDate(t.date)}${t.note ? " • " + esc(t.note) : ""}</div>
+        </div>
+        <div class="tx-right">
+          <div class="tx-amt ${isInc ? "c-inc" : "c-exp"}">${isInc ? "+" : "-"}${vnd(t.amount)}</div>
+          ${!tcSelectMode ? `
+            <div class="tx-actions">
+              <button type="button" class="btn-mini" onclick="editTx('${t.id}')">Sửa</button>
+              <button type="button" class="btn-mini" style="color:var(--exp);" onclick="delTx('${t.id}')">Xóa</button>
+            </div>
+          ` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function toggleTcSelect(id, isChecked) {
+  if (isChecked) tcSelectedIds.add(id);
+  else tcSelectedIds.delete(id);
+  renderTc();
+}
+
+function editTx(id) {
+  const item = txList.find(t => t.id === id);
+  if (!item) return;
+  tcEditId = item.id;
+  document.getElementById("tcFormTitle").textContent = "✏️ Sửa phiếu";
+  document.getElementById("tcCancelEdit").style.display = "inline-block";
+  setTcType(item.type);
+  document.getElementById("tcDate").value = item.date;
+  document.getElementById("tcAmount").value = item.amount;
+  document.getElementById("tcCat").value = item.category;
+  document.getElementById("tcNote").value = item.note || "";
+  renderCatHelpers();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function delTx(id) {
+  if (!confirm("Xóa giao dịch này?")) return;
+  txList = txList.filter(t => t.id !== id);
+  tcSelectedIds.delete(id);
+  saveAll();
+  renderTc();
+  toast("Đã xóa giao dịch");
+}
+
+/* VAY MƯỢN */
+function setDebtDir(d) {
+  debtDir = d;
+  document.getElementById("segLend").className = "seg-btn" + (d === "lend" ? " active-lend" : "");
+  document.getElementById("segBorrow").className = "seg-btn" + (d === "borrow" ? " active-borrow" : "");
+  const btn = document.getElementById("debtSubmitBtn");
+  btn.className = "btn " + (d === "lend" ? "btn-lend" : "btn-borrow");
+  btn.textContent = debtEditId
+    ? (d === "lend" ? "💾 Cập nhật khoản cho vay" : "💾 Cập nhật khoản đi vay")
+    : (d === "lend" ? "💾 Lưu khoản cho vay" : "💾 Lưu khoản đi vay");
+}
+
+function resetDebtForm() {
+  debtEditId = null;
+  document.getElementById("debtFormTitle").textContent = "🤝 Ghi khoản vay / mượn";
+  document.getElementById("debtCancelEdit").style.display = "none";
+  document.getElementById("debtPerson").value = "";
+  document.getElementById("debtAmount").value = "";
+  document.getElementById("debtDate").value = todayISO();
+  document.getElementById("debtStatus").value = "open";
+  document.getElementById("debtNote").value = "";
+  setDebtDir(debtDir);
+}
+
+function getFilteredDebts() {
+  const stFilter = document.getElementById("debtFilterStatus").value;
+  const dirFilter = document.getElementById("debtFilterDir").value;
+  const kw = document.getElementById("debtSearch").value.trim().toLowerCase();
+
+  return debts.filter(d => {
+    if (stFilter !== "all" && d.status !== stFilter) return false;
+    if (dirFilter !== "all" && d.direction !== dirFilter) return false;
+    if (kw) {
+      const hay = `${d.person || ""} ${d.note || ""}`.toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  }).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+}
+
+function updateDebtBulkUI(filtered) {
+  const bar = document.getElementById("debtBulkBar");
+  const btn = document.getElementById("debtSelectModeBtn");
+  btn.classList.toggle("active-mode", debtSelectMode);
+  bar.classList.toggle("show", debtSelectMode);
+
+  const visibleIds = filtered.map(d => d.id);
+  const checkedVisibleCount = visibleIds.filter(id => debtSelectedIds.has(id)).length;
+  document.getElementById("debtSelectedCount").textContent = String(debtSelectedIds.size);
+  const selectAllEl = document.getElementById("debtSelectAll");
+  selectAllEl.checked = visibleIds.length > 0 && checkedVisibleCount === visibleIds.length;
+  selectAllEl.indeterminate = checkedVisibleCount > 0 && checkedVisibleCount < visibleIds.length;
+}
+
+function renderDebt() {
+  const names = [...new Set(debts.map(d => d.person).filter(Boolean))];
+  document.getElementById("debtPersonList").innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join("");
+
+  let openLend = 0, openBorrow = 0;
+  debts.forEach(d => {
+    if (d.status === "settled") return;
+    const amt = Number(d.amount) || 0;
+    if (d.direction === "lend") openLend += amt;
+    else openBorrow += amt;
+  });
+
+  document.getElementById("debtLendTotal").textContent = vnd(openLend);
+  document.getElementById("debtBorrowTotal").textContent = vnd(openBorrow);
+
+  const filtered = getFilteredDebts();
+  updateDebtBulkUI(filtered);
+
+  const listEl = document.getElementById("debtList");
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="empty">Không có khoản vay mượn nào khớp bộ lọc.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(d => {
+    const isLend = d.direction === "lend";
+    const isDone = d.status === "settled";
+    const checked = debtSelectedIds.has(d.id);
+    return `
+      <div class="tx-item ${debtSelectMode && checked ? "checked-row" : ""}" style="${isDone ? "opacity:0.72;" : ""}">
+        ${debtSelectMode ? `<input type="checkbox" class="row-check" ${checked ? "checked" : ""} onchange="toggleDebtSelect('${d.id}', this.checked)">` : ""}
+        <div class="tx-main">
+          <div class="tx-top">
+            <span class="badge ${isLend ? "b-lend" : "b-borrow"}">${isLend ? "Họ vay mình" : "Mình vay họ"}</span>
+            <span class="badge ${isDone ? "b-done" : "b-exp"}">${isDone ? "Đã trả xong" : "Chưa trả"}</span>
+            <span class="tx-title">${esc(d.person || "—")}</span>
+          </div>
+          <div class="tx-meta">${fmtDate(d.date)}${d.note ? " • " + esc(d.note) : ""}</div>
+        </div>
+        <div class="tx-right">
+          <div class="tx-amt ${isLend ? "c-lend" : "c-borrow"}">${vnd(d.amount)}</div>
+          ${!debtSelectMode ? `
+            <div class="tx-actions">
+              <button type="button" class="btn-mini" onclick="toggleDebtStatus('${d.id}')">${isDone ? "Mở lại" : "Đã trả"}</button>
+              <button type="button" class="btn-mini" onclick="editDebt('${d.id}')">Sửa</button>
+              <button type="button" class="btn-mini" style="color:var(--exp);" onclick="delDebt('${d.id}')">Xóa</button>
+            </div>
+          ` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function toggleDebtSelect(id, isChecked) {
+  if (isChecked) debtSelectedIds.add(id);
+  else debtSelectedIds.delete(id);
+  renderDebt();
+}
+
+function toggleDebtStatus(id) {
+  const item = debts.find(d => d.id === id);
+  if (!item) return;
+  item.status = item.status === "settled" ? "open" : "settled";
+  saveAll();
+  renderDebt();
+  toast(item.status === "settled" ? "Đã đánh dấu trả xong" : "Đã mở lại khoản nợ");
+}
+
+function editDebt(id) {
+  const item = debts.find(d => d.id === id);
+  if (!item) return;
+  debtEditId = item.id;
+  document.getElementById("debtFormTitle").textContent = "✏️ Sửa khoản vay / mượn";
+  document.getElementById("debtCancelEdit").style.display = "inline-block";
+  setDebtDir(item.direction);
+  document.getElementById("debtPerson").value = item.person;
+  document.getElementById("debtAmount").value = item.amount;
+  document.getElementById("debtDate").value = item.date;
+  document.getElementById("debtStatus").value = item.status || "open";
+  document.getElementById("debtNote").value = item.note || "";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function delDebt(id) {
+  if (!confirm("Xóa khoản vay/mượn này?")) return;
+  debts = debts.filter(d => d.id !== id);
+  debtSelectedIds.delete(id);
+  saveAll();
+  renderDebt();
+  toast("Đã xóa khoản vay/mượn");
+}
+
+/* Events */
+document.getElementById("segExp").addEventListener("click", () => setTcType("expense"));
+document.getElementById("segInc").addEventListener("click", () => setTcType("income"));
+document.getElementById("tcCancelEdit").addEventListener("click", resetTcForm);
+document.getElementById("tcCat").addEventListener("input", renderCatHelpers);
+
+document.getElementById("btnAddNewCat").addEventListener("click", () => {
+  const val = document.getElementById("tcCat").value.trim();
+  if (!val) {
+    toast("Nhập tên hạng mục trước");
+    return;
+  }
+  const added = addCatIfNew(val);
+  renderCatHelpers();
+  toast(added ? `Đã thêm hạng mục "${val}"` : `Hạng mục "${val}" đã có`);
+});
+
+document.getElementById("btnToggleCatManage").addEventListener("click", () => {
+  const panel = document.getElementById("catManagePanel");
+  panel.style.display = panel.style.display === "none" ? "block" : "none";
+});
+
+document.getElementById("btnSaveCustomCat").addEventListener("click", () => {
+  const inp = document.getElementById("customCatInput");
+  const val = inp.value.trim();
+  if (!val) {
+    toast("Nhập tên hạng mục muốn thêm");
+    return;
+  }
+  addCatIfNew(val);
+  document.getElementById("tcCat").value = val;
+  inp.value = "";
+  renderCatHelpers();
+  toast(`Đã lưu hạng mục "${val}"`);
+});
+
+document.querySelectorAll(".chip[data-add]").forEach(ch => {
+  ch.addEventListener("click", () => {
+    const cur = Number(document.getElementById("tcAmount").value) || 0;
+    document.getElementById("tcAmount").value = cur + (Number(ch.dataset.add) || 0);
+  });
+});
+
+document.getElementById("tcForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const date = document.getElementById("tcDate").value;
+  const amount = Number(document.getElementById("tcAmount").value);
+  const category = document.getElementById("tcCat").value.trim();
+  const note = document.getElementById("tcNote").value.trim();
+  if (!date || !amount || amount <= 0 || !category) return;
+
+  addCatIfNew(category);
+  if (tcEditId) {
+    const idx = txList.findIndex(t => t.id === tcEditId);
+    if (idx !== -1) txList[idx] = { ...txList[idx], date, type: tcType, amount, category, note };
+    toast("Đã cập nhật");
+  } else {
+    txList.push({ id: "tx_" + Date.now(), date, type: tcType, amount, category, note });
+    toast("Đã lưu thu chi");
+  }
+  saveAll();
+  resetTcForm();
+  renderTc();
+});
+
+["tcFilterMonth", "tcFilterYear", "tcFilterType", "tcFilterCat", "tcSearch"].forEach(id => {
+  document.getElementById(id).addEventListener("input", renderTc);
+  document.getElementById(id).addEventListener("change", renderTc);
+});
+
+document.getElementById("tcResetFilter").addEventListener("click", () => {
+  const now = new Date();
+  document.getElementById("tcFilterMonth").value = String(now.getMonth() + 1);
+  document.getElementById("tcFilterYear").value = String(now.getFullYear());
+  document.getElementById("tcFilterType").value = "all";
+  document.getElementById("tcFilterCat").value = "all";
+  document.getElementById("tcSearch").value = "";
+  renderTc();
+});
+
+/* Chọn lọc để xóa Thu Chi */
+document.getElementById("tcSelectModeBtn").addEventListener("click", () => {
+  tcSelectMode = !tcSelectMode;
+  if (!tcSelectMode) tcSelectedIds.clear();
+  renderTc();
+});
+
+document.getElementById("tcSelectAll").addEventListener("change", e => {
+  const visible = getFilteredTx();
+  if (e.target.checked) visible.forEach(t => tcSelectedIds.add(t.id));
+  else visible.forEach(t => tcSelectedIds.delete(t.id));
+  renderTc();
+});
+
+document.getElementById("tcDeleteSelectedBtn").addEventListener("click", () => {
+  if (!tcSelectedIds.size) {
+    toast("Chưa chọn giao dịch nào");
+    return;
+  }
+  if (!confirm(`Xóa ${tcSelectedIds.size} giao dịch đã chọn?`)) return;
+  txList = txList.filter(t => !tcSelectedIds.has(t.id));
+  tcSelectedIds.clear();
+  saveAll();
+  renderTc();
+  toast("Đã xóa các giao dịch đã chọn");
+});
+
+/* Vay mượn events */
+document.getElementById("segLend").addEventListener("click", () => setDebtDir("lend"));
+document.getElementById("segBorrow").addEventListener("click", () => setDebtDir("borrow"));
+document.getElementById("debtCancelEdit").addEventListener("click", resetDebtForm);
+
+document.getElementById("debtForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const person = document.getElementById("debtPerson").value.trim();
+  const amount = Number(document.getElementById("debtAmount").value);
+  const date = document.getElementById("debtDate").value;
+  const status = document.getElementById("debtStatus").value;
+  const note = document.getElementById("debtNote").value.trim();
+  if (!person || !amount || amount <= 0 || !date) return;
+
+  if (debtEditId) {
+    const idx = debts.findIndex(d => d.id === debtEditId);
+    if (idx !== -1) debts[idx] = { ...debts[idx], direction: debtDir, person, amount, date, status, note };
+    toast("Đã cập nhật khoản nợ");
+  } else {
+    debts.push({ id: "d_" + Date.now(), direction: debtDir, person, amount, date, status, note });
+    toast("Đã lưu khoản vay/mượn");
+  }
+  saveAll();
+  resetDebtForm();
+  renderDebt();
+});
+
+["debtFilterStatus", "debtFilterDir", "debtSearch"].forEach(id => {
+  document.getElementById(id).addEventListener("input", renderDebt);
+  document.getElementById(id).addEventListener("change", renderDebt);
+});
+
+/* Chọn lọc để xóa Vay Mượn */
+document.getElementById("debtSelectModeBtn").addEventListener("click", () => {
+  debtSelectMode = !debtSelectMode;
+  if (!debtSelectMode) debtSelectedIds.clear();
+  renderDebt();
+});
+
+document.getElementById("debtSelectAll").addEventListener("change", e => {
+  const visible = getFilteredDebts();
+  if (e.target.checked) visible.forEach(d => debtSelectedIds.add(d.id));
+  else visible.forEach(d => debtSelectedIds.delete(d.id));
+  renderDebt();
+});
+
+document.getElementById("debtDeleteSelectedBtn").addEventListener("click", () => {
+  if (!debtSelectedIds.size) {
+    toast("Chưa chọn khoản nào");
+    return;
+  }
+  if (!confirm(`Xóa ${debtSelectedIds.size} khoản vay/mượn đã chọn?`)) return;
+  debts = debts.filter(d => !debtSelectedIds.has(d.id));
+  debtSelectedIds.clear();
+  saveAll();
+  renderDebt();
+  toast("Đã xóa các khoản đã chọn");
+});
+
+/* Backup / Restore */
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ txList, cats, debts }, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `so-thu-chi-vay-muon-${todayISO()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast("Đã xuất file sao lưu");
+});
+
+document.getElementById("importInput").addEventListener("change", async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (Array.isArray(data.txList)) txList = data.txList;
+    if (Array.isArray(data.cats)) cats = data.cats;
+    if (Array.isArray(data.debts)) debts = data.debts;
+    saveAll();
+    renderTc();
+    renderDebt();
+    toast("Đã nhập dữ liệu");
+  } catch {
+    toast("File JSON không hợp lệ");
+  }
+  e.target.value = "";
+});
+
+/* Init */
+loadAll();
+const now = new Date();
+document.getElementById("tcFilterMonth").value = String(now.getMonth() + 1);
+document.getElementById("tcFilterYear").value = String(now.getFullYear());
+resetTcForm();
+resetDebtForm();
+renderTc();
+renderDebt();
+</script>
+</body>
+</html>
